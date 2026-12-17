@@ -41,34 +41,34 @@ on:
 
 jobs:
   github-hosted:
-    if: ${{ inputs.github-hosted }}
-    uses: ./.github/workflows/${{ inputs.workflow }}.yaml
+    if: ${{ inputs.workflow == 'vault' && inputs.github-hosted }}
+    uses: ./.github/workflows/vault.yaml
     with:
       runs-on: ubuntu-22.04
 
   self-hosted-container:
-    if: ${{ inputs.self-hosted && inputs.containers }}
+    if: ${{ inputs.workflow == 'vault' && inputs.self-hosted && inputs.containers }}
     strategy:
       matrix:
         architecture:
-        - amd64
-        - arm64
+          - amd64
+          - arm64
         scope:
-        - org-${{ github.repository_owner_id }}
-        - repo-${{ github.repository_id }}
+          - org-${{ github.repository_owner_id }}
+          - repo-${{ github.repository_id }}
         runtime:
-        - k8s
-    uses: ./.github/workflows/${{ inputs.workflow }}.yaml
+          - k8s
+    uses: ./.github/workflows/vault.yaml
     with:
       runs-on: "${{ matrix.scope }}-${{ matrix.architecture }}-${{ matrix.runtime }}"
 
   self-hosted-virtual-machine:
-    if: ${{ inputs.self-hosted && inputs.virtual-machines }}
+    if: ${{ inputs.workflow == 'vault' && inputs.self-hosted && inputs.virtual-machines }}
     strategy:
       matrix:
         architecture:
-        - x64
-        - arm64
-    uses: ./.github/workflows/${{ inputs.workflow }}.yaml
+          - x64
+          - arm64
+    uses: ./.github/workflows/vault.yaml
     with:
-      runs-on: runs-on,runner=1cpu-linux-${{ matrix.architecture }},run-id=${{ github.run_id }}
+      runs-on: "runs-on,runner=1cpu-linux-${{ matrix.architecture }},run-id=${{ github.run_id }}"
